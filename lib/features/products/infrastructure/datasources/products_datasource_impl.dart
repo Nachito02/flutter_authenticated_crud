@@ -29,11 +29,11 @@ class ProductsDatasourceImpl extends ProductsDatasource {
     // throw UnimplementedError();
 
     final response =
-        await dio.get<List>('/api/products?limit=$limit&offset=$offset');
+        await dio.get<List>('/products?limit=$limit&offset=$offset');
     final List<Product> products = [];
 
     for (final product in response.data ?? []) {
-      product.add(ProductMapper.jstonToEntity(product));
+      products.add(ProductMapper.jstonToEntity(product));
     }
 
     return products;
