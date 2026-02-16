@@ -7,8 +7,31 @@ class AuthDatasourceImpl extends AuthDatasource {
   final dio = Dio(BaseOptions(baseUrl: Environment.apiUrl));
 
   @override
-  Future<User> checkAuthStatus(String token) {
-    throw UnimplementedError();
+  Future<User> checkAuthStatus(String token) async {
+    
+    try {
+      
+      final response = await dio.get('/auth/check-status',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token'
+          }
+        )
+      );
+
+      final user = UserMapper.userJsonToEntity(response.data);
+      return user;
+
+
+    } on DioException catch (e) {
+      if( e.response?.statusCode == 401 ){
+         throw CustomError('Token incorrecto');
+      }
+      throw Exception();
+    } catch (e) {
+      throw Exception();
+    }
+
   }
 
   @override
@@ -21,8 +44,9 @@ class AuthDatasourceImpl extends AuthDatasource {
       return user;
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) throw CustomError(e.response?.data['message'] ?? 'Invalid credentials');
-      if (e.type == DioExceptionType.connectionTimeout)
+      if (e.type == DioExceptionType.connectionTimeout) {
         throw CustomError('No internet connection');
+      }
       throw Exception();
     } catch (e) {
       throw Exception();
