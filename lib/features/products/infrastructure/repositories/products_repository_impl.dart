@@ -6,7 +6,7 @@ class ProductsRepositoryImpl extends ProductRepository {
   ProductsRepositoryImpl({required this.datasource});
 
   @override
-  Future<List<Product>> createUpdateProducts(Map<String, dynamic> productLike) {
+  Future<Product> createUpdateProducts(Map<String, dynamic> productLike) {
     return datasource.createUpdateProducts(productLike);
   }
 

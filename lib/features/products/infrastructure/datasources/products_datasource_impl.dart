@@ -15,16 +15,19 @@ class ProductsDatasourceImpl extends ProductsDatasource {
             headers: {'Authorization': 'Bearer $accesToken'}));
 
   @override
-  Future<List<Product>> createUpdateProducts(
+  Future<Product> createUpdateProducts(
       Map<String, dynamic> productLike) async {
     try {
       final String? productId = productLike['id'];
 
       final String method = (productId == null) ? 'POST' : 'PATCH';
 
-      final String url = (productId == null) ? '/post' : '/products/$productId';
+      final String url = (productId == null) ? '/products' : '/products/$productId';
+
 
       productLike.remove('id');
+
+      print(productLike);
 
       final response = await dio.request(
         url,
@@ -33,6 +36,7 @@ class ProductsDatasourceImpl extends ProductsDatasource {
       );
       
       final product = ProductMapper.jstonToEntity(response.data);
+     
       return product;
 
     } catch (e) {

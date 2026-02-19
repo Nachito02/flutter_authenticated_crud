@@ -8,7 +8,7 @@ abstract class ProductsDatasource {
 
   Future<List<Product>> searchProductsByTerm(String term);
 
-  Future<List<Product>> createUpdateProducts(Map<String, dynamic> productLike);
+  Future<Product> createUpdateProducts(Map<String, dynamic> productLike);
 
 
 }

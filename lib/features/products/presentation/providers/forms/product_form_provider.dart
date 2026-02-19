@@ -2,19 +2,26 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:formz/formz.dart';
 import 'package:teslo_shop/config/config.dart';
 import 'package:teslo_shop/features/products/domain/domain.dart';
+import 'package:teslo_shop/features/products/presentation/providers/providers.dart';
 import 'package:teslo_shop/features/shared/shared.dart';
 
 final productFormProvider = StateNotifierProvider.autoDispose
     .family<ProductFormNotifier, ProductFormState, Product>((ref, product) {
   //todo: createUpdateCallback
 
-  return ProductFormNotifier(product: product
-      //onSubmitCallback : createUpdateCallback
-      );
+  // final createUpdateCallback =
+  //     ref.watch(productRepositoryProvider).createUpdateProducts;
+
+  final createUpdateCallback =
+      ref.watch(productsProvider.notifier).createOrUpdateProduct;
+
+  return ProductFormNotifier(
+      product: product, onSubmitCallback: createUpdateCallback);
 });
 
 class ProductFormNotifier extends StateNotifier<ProductFormState> {
-  final void Function(Map<String, dynamic> productLike)? onSubmitCallback;
+  final Future<bool> Function(Map<String, dynamic> productLike)?
+      onSubmitCallback;
 
   ProductFormNotifier({this.onSubmitCallback, required Product product})
       : super(ProductFormState(
@@ -29,6 +36,15 @@ class ProductFormNotifier extends StateNotifier<ProductFormState> {
             tags: product.tags.join(', '),
             images: product.images));
 
+  String _normalizeImageForApi(String image) {
+    final basePath = '${Environment.apiUrl}/files/product';
+
+    return image
+        .replaceFirst('$basePath/', '')
+        .replaceFirst(basePath, '')
+        .replaceFirst(RegExp(r'^/+'), '');
+  }
+
   Future<bool> onFormSubmit() async {
     _touchedEverithing();
 
@@ -40,23 +56,23 @@ class ProductFormNotifier extends StateNotifier<ProductFormState> {
     // }
 
     final productLike = {
-      'id': state.id,
+      'id': (state.id == 'new') ? null : state.id,
       'title': state.title.value,
       'slug': state.slug.value,
       'price': state.price.value,
-      'inStock': state.inStock.value,
+      'stock': state.inStock.value,
       'sizes': state.sizes,
       'gender': state.gender,
       'description': state.description,
       'tags': state.tags.split(','),
-      'images': state.images
-          .map((image) =>
-              image.replaceAll('${Environment.apiUrl}/files/product', ''))
-          .toList(),
+      'images': state.images.map(_normalizeImageForApi).toList(),
     };
 
-    return true;
-    //todo call onsubmit
+    try {
+      return await onSubmitCallback!(productLike);
+    } catch (e) {
+      return false;
+    }
   }
 
   void _touchedEverithing() {

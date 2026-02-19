@@ -15,20 +15,35 @@ class ProductNotifier extends StateNotifier<ProductState> {
   final String productId;
 
   ProductNotifier({required this.productRepository, required this.productId})
-      : super(ProductState(id: productId)){
-        loadProduct();
-      }
+      : super(ProductState(id: productId)) {
+    loadProduct();
+  }
 
   Future<void> loadProduct() async {
-
     try {
+      if (state.id == 'new') {
+       state = state.copyWith(isLoading: false, product: _newEmptyProduct());
+      }
+
       final product = await productRepository.getProductById(state.id);
       state = state.copyWith(product: product, isLoading: false);
     } catch (e) {
-
-      
-      print(e);
+      // throw Exception();
     }
+  }
+
+  Product _newEmptyProduct() {
+    return Product(
+        id: 'new',
+        title: '',
+        images: [],
+        stock: 0,
+        price: 0,
+        sizes: [],
+        tags: [],
+        slug: '',
+        description: '',
+        gender: 'men');
   }
 }
 
